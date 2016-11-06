@@ -24,8 +24,8 @@ Document for planning actions that the application needs to support.
 *Tests written*: yes  
 *Notes*: OxGarage expects the posted ODD to be an octet-stream, so we use the HTML5 File API to bundle the string in a Blob.
 
-## System parses compiled ODD so that i can be used by the application as effectively as possible
-*Description*: The system posts the ODD to OxGarage and receives the compiled ODD.    
+## System parses compiled ODD
+*Description*: The system parses the compiled ODD received from OxGarage so that it can be used by the application as effectively as possible
 *Actions*: `SET_COMPILED_ODD`  
 *Thunks*: `compiledOdd`  
 *Reducers*: `receivedOdd`  
@@ -39,6 +39,7 @@ Units:
  * Element classes
  * Attribute classes
  * Macros
+
 Notes: 
  * Distinguish at this stage which units were deleted, added, modified, or unchanged from P5. This will be useful for user interaction as well as data visualization
 
