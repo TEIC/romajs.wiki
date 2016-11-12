@@ -14,7 +14,7 @@ Document for planning actions that the application needs to support.
 *Thunks*: `fetchOdd`  
 *Reducers*: `receivedOdd`  
 *Tests written*: yes  
-*Notes*: Loading a local file still needs to be implemented  
+*Notes*: Loading a local file still needs to be implemented. Received ODD is parsed as json with [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js).
 
 ## System compiles ODD using OxGarage
 *Description*: The system posts the ODD to OxGarage and receives the compiled ODD.    
@@ -22,15 +22,7 @@ Document for planning actions that the application needs to support.
 *Thunks*: `postToOxGarage`  
 *Reducers*: `receivedOdd`  
 *Tests written*: yes  
-*Notes*: OxGarage expects the posted ODD to be an octet-stream, so we use the HTML5 File API to bundle the string in a Blob.
-
-## System parses compiled ODD
-*Description*: The system parses the compiled ODD received from OxGarage so that it can be used by the application as effectively as possible
-*Actions*: `SET_COMPILED_ODD`  
-*Thunks*: `compiledOdd`  
-*Reducers*: `receivedOdd`  
-*Tests written*: yes  
-*Notes*: The current approach is to convert the data into a JSON object using [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js). The librabry performs this transformation asynchronously, so we need a thunk.
+*Notes*: OxGarage expects the posted ODD to be an octet-stream, so we use the HTML5 File API to bundle the string in a Blob. Received ODD is parsed as json with [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js).
 
 ## System processes compiled ODD data into useful units and adds them to the application state
 Units:
