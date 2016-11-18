@@ -16,13 +16,15 @@ Document for planning actions that the application needs to support.
 *Tests written*: yes  
 *Notes*: Loading a local file still needs to be implemented. Received ODD is parsed as json with [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js).
 
-## System compiles ODD using OxGarage
-*Description*: The system posts the ODD to OxGarage and receives the compiled ODD.    
-*Actions*: `REQUEST_OXGARAGE_TRANSFORM`, `RECEIVE_FROM_OXGARAGE`  
-*Thunks*: `postToOxGarage`  
-*Reducers*: `receivedOdd`  
+## Users selects local source (optional)
+TODO
+
+## System retrieves p5subset.json
+*Description*: The system retrieves the file with an ajax call to TEI Vault.
+*Actions*: `REQUEST_P5`, `RECEIVE_P5`  
+*Thunks*: `fetchP5`  
+*Reducers*: `receivedP5`  
 *Tests written*: yes  
-*Notes*: OxGarage expects the posted ODD to be an octet-stream, so we use the HTML5 File API to bundle the string in a Blob. Received ODD is parsed as json with [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js).
 
 ## System processes compiled ODD data into useful units and adds them to the application state
 Units:
