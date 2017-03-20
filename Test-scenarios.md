@@ -7,7 +7,7 @@
 * :white_check_mark: create `moduleRef` when there isn't one and add element to its `@include`
 * :white_check_mark: remove `elementSpec[@mode='delete']`
 * :white_check_mark: do not include element already included
-* all of the above with more than one element at the time
+* :white_check_mark: all of the above with more than one element at the time
 * :white_check_mark: create a `moduleRef` when there are no `moduleRef`s at all (edge/unusual case)
 
 ## Exclude elements
@@ -21,4 +21,4 @@
 * :white_check_mark: do not exclude element already excluded (i.e. already in `moduleRef/@except`)
 * :x: do not exclude elements already excluded with `elementSpec[@mode='delete']`
   * can't fix: it would require traversing the ODD again and I'd rather keep the redundancy in the ODD (`moduleRef/@exclude` AND `elementSpec[@mode='delete']`as it doesn't change the ODD at compilation.
-* all of the above with more than one element at the time
+* :white_check_mark: all of the above with more than one element at the time
