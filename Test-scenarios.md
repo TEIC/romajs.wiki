@@ -8,6 +8,7 @@
 * remove `elementSpec[@mode='delete']`
 * include element already included (should not do anything)
 * all of the above with more than one element at the time
+* create a `moduleRef` when there are no `moduleRef`s at all (edge/unusual case)
 
 ## Exclude elements
 *Action: EXCLUDE_ELEMENTS*
