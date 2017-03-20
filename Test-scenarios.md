@@ -1,7 +1,7 @@
 ## Include elements 
 *Action: INCLUDE_ELEMENTS*
 
-* remove from `moduleRef[@exclude]`
+* remove from `moduleRef[@except]`
 * add to `moduleRef[@include]` (when there is no `moduleRef[@except]`)
 * create `moduleRef` when there isn't one and add element to its `@include`
 * remove `elementSpec[@mode='delete']`
