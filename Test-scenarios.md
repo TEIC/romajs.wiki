@@ -9,11 +9,6 @@
 
 * :white_check_mark: remove `moduleRef`
 
-## Exclude modules
-*Action: EXCLUDE_MODULES*
-
-## Exclude elements 
-
 ## Include elements 
 *Action: INCLUDE_ELEMENTS*
 
