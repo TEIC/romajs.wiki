@@ -9,7 +9,7 @@ Tests mainly use these JavaScript libraries:
 
 ## Writing tests for actions
 
-At the moment tests for actions are added to [/test/actions/romajs.spec.js](https://github.com/raffazizzi/romajs/blob/master/test/actions/romajs.spec.js).
+At the moment tests for actions are all added to [/test/actions/romajs.spec.js](https://github.com/raffazizzi/romajs/blob/master/test/actions/romajs.spec.js).
 
 Tests for actions are simple: they only check that the action has been triggered. Take for example a test for the action `INCLUDE_MODULES`:
 
@@ -27,13 +27,27 @@ it('includeModules should pass a list of modules to include in the customization
 
 ## Writing tests for reducers
 
-At the moment tests for actions are added to [/test/reducers/romajs.spec.js](https://github.com/raffazizzi/romajs/blob/master/test/reducers/romajs.spec.js).
+At the moment tests for reducers are all added to [/test/reducers/romajs.spec.js](https://github.com/raffazizzi/romajs/blob/master/test/reducers/romajs.spec.js).
 
 Reducers change the state, which includes data from the customization ODD. So tests for reducers are much more comprehensive. A list of things to be tested can be found in this [wiki page](https://github.com/raffazizzi/romajs/wiki/Test-scenarios).
 
+Like for action tests, the `it()` function is used to wrap tests. If the data is loaded asynchronously, a callback needs to be passed as parameter and called when the test is completed.
+
+```javascript
+it('should handle some ACTION', (done) => {
+
+ // test code with and asynchronous function
+ x2jParser.parseString(odd, (err, result) => { 
+   // then call the callback
+   done();
+ })
+
+})
+```
+
 Typically reducer tests will need some ODD data on which to run a test. There are three ways of providing these data:
 
-### Read in a test ODD file 
+### Read in a test ODD file (asynchronous)
 
 At the moment there's only one test file in the code repository, a copy of [TEI Bare](https://github.com/raffazizzi/romajs/blob/master/test/data/bare.odd).
 
@@ -50,9 +64,9 @@ fs.readFile('test/data/bare.odd', 'utf-8', function(err, data){
 })
 ```
 
-### Type an ODD XML fragment
+### Type an ODD XML fragment (asynchronous)
 
-You can use backticks (` ` `) for multiline strings. Then parse it with into JSON.
+You can use backticks (`) for multiline strings. Then parse it with into JSON.
 
 ```javascript
 let odd = `<schemaSpec><moduleRef key="core" except="list item p"/></schemaSpec>`
@@ -70,5 +84,30 @@ The JSON must conform to the output of [xml2js](https://github.com/Leonidas-from
 let json = { schemaSpec : [{
            moduleRef : [{$ : {"key" : "core", "include" : "p list" }} ]
          }] }
+```
+### Update state and test
+
+Update the app state with the ODD data and an action whose reducer you want to test.
+
+```javascript
+let state = romajsApp({
+       odd: { customization: { json: { schemaSpec : [{
+           moduleRef : [
+             {$ : {"key" : "core", "include" : "p list" }},
+             {$ : {"key" : "tei"}}]
+         }] } } },
+       selectedOdd: ''
+    }, {
+      type: 'EXCLUDE_ELEMENTS',
+      elements: ['p', 'list'],
+      module: "core"
+    })
+```
+
+Finally, test for the expected changed state:
+
+```javascript
+var expectedModule = state.odd.customization.json.schemaSpec[0].moduleRef
+expect(expectedModule.length).toEqual(1)
 ```
 
