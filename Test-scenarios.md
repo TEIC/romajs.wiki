@@ -1,3 +1,5 @@
+# Actions / Reducers
+
 ## Include modules
 *Action: INCLUDE_MODULES*
 
@@ -33,3 +35,14 @@
 * :x: do not exclude elements already excluded with `elementSpec[@mode='delete']`
   * can't fix: it would require traversing the ODD again and I'd rather keep the redundancy in the ODD (`moduleRef/@exclude` AND `elementSpec[@mode='delete']`as it doesn't change the ODD at compilation.
 * :white_check_mark: all of the above with more than one element at the time
+
+# Components / Selectors
+
+## Determine and (de)select a module's elements for display
+*Selector: getElementsForModule*
+
+* :white_check_mark: select all elements when `moduleRef[not(@include or #except)]`
+* :white_check_mark: select elements included with `moduleRef/@include`
+* :white_check_mark: select elements referred with `elementRef`
+* :white_check_mark: deselect elements excluded with `moduleRef/@except`
+* :white_check_mark: deselect elements excluded with `elementSpec[@mode="delete"]`
