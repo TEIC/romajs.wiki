@@ -5,8 +5,7 @@ Tests mainly use these JavaScript libraries:
 * [expect](https://github.com/mjackson/expect) - to write assertions and test results
 * [redux-mock-store](https://github.com/arnaudbenard/redux-mock-store) - to emulate Redux data store
 * [enzyme](https://github.com/airbnb/enzyme) - to test React components
-* [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js) - to convert XML to JSON
-* [js-traverse](https://github.com/substack/js-traverse) - to effectively parse JSON
+* [squash-xml-json](https://github.com/raffazizzi/squash-xml-json) - to convert XML to JSON and viceversa
 
 ## Writing tests for actions
 
@@ -38,8 +37,8 @@ Like for action tests, the `it()` function is used to wrap tests. If the data is
 it('should handle some ACTION', (done) => {
 
  // test code with and asynchronous function
- x2jParser.parseString(odd, (err, result) => { 
-   // then call the callback
+ fs.readFile('test/fakeData/bare.odd', 'utf-8', function(err, data){
+   // test, then call the callback
    done();
  })
 
@@ -59,44 +58,51 @@ fs.readFile('test/data/bare.odd', 'utf-8', function(err, data){
   if (err) {
     throw "Unable to read file";
   }
-  x2jParser.parseString(data, (err, result) => {
-    
-  })
+  let json = flattenXML(data)
 })
 ```
 
-### Type an ODD XML fragment (asynchronous)
+### Type an ODD XML fragment (synchronous)
 
 You can use backticks (`) for multiline strings. Then parse it with into JSON.
 
 ```javascript
 let odd = `<schemaSpec><moduleRef key="core" except="list item p"/></schemaSpec>`
-  x2jParser.parseString(odd, (err, result) => { 
-
-  })
-})
+let json = flattenXML(odd)
 ```
 
-### Write JSON directly
+### Write JSON directly (synchronous)
 
-The JSON must conform to the output of [xml2js](https://github.com/Leonidas-from-XIV/node-xml2js).
+The JSON must conform to the output of [squash-xml-json](https://github.com/raffazizzi/squash-xml-json). *Squash XML JSON* is verbose, so this approach is not recommended, unless necessary for some reason.
 
 ```javascript
-let json = { schemaSpec : [{
-           moduleRef : [{$ : {"key" : "core", "include" : "p list" }} ]
-         }] }
+// to express this XML: <schemaSpec><moduleRef key="core" except="list item p"/></schemaSpec>
+let json = { '>before_root': [],
+  'sp1': 
+   { name: 'schemaSpec',
+     children: [ 'mr1' ],
+     '@': {'xml:id' : 'sp1'},
+     ns: {},
+     parent: null,
+     id: 'sp1' },
+  'mr1': 
+   { name: 'moduleRef',
+     children: [],
+     '@': { 'xml:id': 'mr1', key: 'core', except: 'list item p' },
+     ns: {},
+     parent: 'sp1',
+     id: 'mr1' } }
+
 ```
 ### Update state and test
 
 Update the app state with the ODD data and an action whose reducer you want to test.
 
 ```javascript
+let odd = `<schemaSpec><moduleRef key="core" include="p list"/></schemaSpec>`
+let json = flattenXML(odd)
 let state = romajsApp({
-       odd: { customization: { json: { schemaSpec : [{
-           moduleRef : [
-             {$ : {"key" : "core", "include" : "p list" }},
-             {$ : {"key" : "tei"}}]
-         }] } } },
+       odd: {  customization: { json: json } },
        selectedOdd: ''
     }, {
       type: 'EXCLUDE_ELEMENTS',
@@ -105,11 +111,18 @@ let state = romajsApp({
     })
 ```
 
-Finally, test for the expected changed state:
+Finally, test for the expected changed state. *Squash XML JSON* produces a flat object of XML elements, so you can loop through their keys with `for ... of`:
 
 ```javascript
-var expectedModule = state.odd.customization.json.schemaSpec[0].moduleRef
-expect(expectedModule.length).toEqual(1)
+let odd = state.odd.customization.json
+
+for (let node_id of Object.keys(odd)) {
+  if (odd[node_id].name == "moduleRef" && odd[node_id]["@"].key == "core"){
+    expect(odd[node_id]["@"].include.split(" ").indexOf("p") == -1)
+    expect(odd[node_id]["@"].include.split(" ").indexOf("list") == -1)
+    done();
+  }
+}
 ```
 ## Writing tests for Components
 
@@ -126,13 +139,13 @@ const onClick = expect.createSpy();
 let Component;
 
 beforeEach(() => {
-	Component = shallow(
-		<components.Module
-			onClick={onClick}
-			selected={true}
-      ident={"core"}
-		/>
-	);
+    Component = shallow(
+        <components.Module
+            onClick={onClick}
+            selected={true}
+            ident={"core"}
+        />
+    );
 });
 ```
 Then verify properties and simulate events.
@@ -183,26 +196,22 @@ Some containers need to perform more complex operations to derive data from the 
 A store needs to be mocked and passed to the selector as well as any required parameter. The following example mocks a store and passes a module's name as a parameter to determine which elements from that module are currently included:
 
 ```JavaScript
-it('should select all elements with moduleRef', (done) => {
+it('should select all elements with moduleRef', () => {
+  let data = `<schemaSpec><moduleRef key="core"/></schemaSpec>`
+  let json = flattenXML(data)
+  const state = {
+     odd: {
+       customization: { json : json },
+       localsource: { json : P5 }
+     },
+     selectedOdd: ''
+  }
 
-  let odd = `<schemaSpec><moduleRef key="core"/></schemaSpec>`
-  x2jParser.parseString(odd, (err, result) => {
-    const state = {
-       odd: {
-         customization: { json : result },
-         localsource: { json : P5 }
-       },
-       selectedOdd: ''
-    }
-
-    let elements = selectors.getElementsForModule(state, {module: "core", module_selected: true})
-    let deselected = elements.filter((el)=>{
-      return !el.selected
-    })
-
-    expect(deselected.length).toEqual(0)
-
-    done()
+  let elements = selectors.getElementsForModule(state, {module: "core", module_selected: true})
+  let deselected = elements.filter((el)=>{
+    return !el.selected
   })
+
+  expect(deselected.length).toEqual(0)
 })
 ```
